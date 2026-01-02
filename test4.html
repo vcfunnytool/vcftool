@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>VCFunny Tool by Mr.Krabs</title>
+    <style>
+        /* HORIZONTAL NEON THEME - ENHANCED READABILITY */
+        :root {
+            --primary-dark: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #38bdf8;
+            --bg-glass: rgba(15, 23, 42, 0.95);
+            --border-color: #334155;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --pvp-green: #2cff9a;
+        }
+
+        body { 
+            font-family: 'Inter', 'Segoe UI', sans-serif; 
+            background: #020617 url('https://i.postimg.cc/6qhzzWx8/wp9055275(1).jpg') no-repeat center center fixed; 
+            background-size: cover;
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-main);
+            flex-direction: column;
+            gap: 35px; 
+            font-size: 16px;
+        }
+
+        .top-logo {
+            max-width: 450px;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.6));
+            transition: transform 0.3s ease;
+        }
+
+        .container { 
+            background: var(--bg-glass); 
+            width: 1150px;
+            padding: 40px; 
+            border-radius: 24px; 
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(16px);
+            position: relative;
+        }
+
+        /* NAVIGATION */
+        .main-nav {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            width: 100%;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 18px;
+            background: #334155;
+            color: var(--text-muted);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .nav-btn.active { 
+            background: var(--accent); 
+            color: var(--primary-dark); 
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+
+        .page-content { display: none; }
+        .page-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CRAFTING LAYOUT */
+        .crafting-layout { display: flex; gap: 40px; align-items: flex-start; }
+        .left-panel { flex: 1.2; }
+        .right-panel { flex: 0.8; position: sticky; top: 20px; }
+
+        h2 { color: #fff; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 2px; font-weight: 800; font-size: 28px; }
+
+        /* BOSS TABLE STYLES */
+        .timer-header-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 20px; }
+        
+        .pill { padding: 12px 20px; background: #1e293b; border-radius: 12px; border: 1px solid var(--border-color); font-weight: 700; color: var(--accent); }
+
+        /* HINT BOX STYLE */
+        .tz-hint {
+            color: #f87171;
+            font-weight: 800;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            flex-grow: 1;
+            text-align: right;
+            padding-right: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .tz-selector-wrap { position: relative; }
+        .tz-btn { 
+            background: #1e293b; border: 1px solid var(--border-color); color: white; 
+            padding: 12px 20px; border-radius: 12px; cursor: pointer; font-weight: 600;
+        }
+
+        .tz-menu {
+            position: absolute; top: 100%; right: 0; width: 300px; background: #1e293b;
+            border: 1px solid var(--border-color); border-radius: 12px; display: none;
+            z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.5); margin-top: 10px;
+        }
+        .tz-menu.open { display: block; }
+        .tz-search { width: 100%; padding: 12px; box-sizing: border-box; background: #0f172a; border: none; border-bottom: 1px solid #334155; color: white; border-radius: 12px 12px 0 0; }
+        .tz-list { max-height: 250px; overflow-y: auto; }
+        .tz-item { padding: 10px 15px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .tz-item:hover { background: var(--accent); color: var(--primary-dark); }
+
+        table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 10px; background: rgba(15, 23, 42, 0.5); border-radius: 15px; overflow: hidden; border: 1px solid var(--border-color); }
+        th { background: #334155; color: var(--accent); padding: 18px; text-transform: uppercase; font-size: 13px; letter-spacing: 1px; }
+        td { padding: 15px; border-bottom: 1px solid #1e293b; text-align: center; }
+        .boss-name-cell { text-align: left; padding-left: 25px; position: relative; }
+        .pvp-tag { color: var(--pvp-green); font-weight: 900; font-size: 10px; border: 1px solid var(--pvp-green); padding: 2px 5px; border-radius: 4px; margin-right: 8px; vertical-align: middle; }
+        .soon { color: #facc15; font-weight: bold; }
+        .spawning { color: #f87171; font-weight: 900; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* CATEGORY TABS */
+        .category-tabs { display: flex; gap: 6px; }
+        .tab-btn { flex: 1; padding: 15px; background: #1e293b; color: var(--text-muted); border: 1px solid var(--border-color); border-bottom: none; border-radius: 12px 12px 0 0; cursor: pointer; font-weight: 700; text-transform: uppercase; }
+        .tab-btn.active { background: var(--primary-light); color: var(--accent); border-top: 3px solid var(--accent); }
+        .item-grid { background: var(--primary-light); padding: 20px; border: 1px solid var(--border-color); border-radius: 0 12px 12px 12px; display: none; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 25px; }
+        .item-grid.active { display: grid; }
+        .item-badge { background: #0f172a; border: 1px solid #334155; padding: 18px 12px; border-radius: 10px; cursor: pointer; text-align: center; font-size: 16px; font-weight: 600; color: var(--text-main); transition: 0.2s; }
+        .item-badge.selected { background: var(--accent); color: var(--primary-dark); }
+        input[type="number"], .search-bar { width: 100%; padding: 20px; background: #0f172a; border: 2px solid #334155; color: var(--accent); border-radius: 12px; font-size: 24px; font-weight: 900; text-align: center; box-sizing: border-box; margin-bottom: 10px; }
+        .result-area { background: #0f172a; border-radius: 15px; overflow: hidden; border: 1px solid var(--border-color); min-height: 350px; }
+        .res-header { background: #334155; padding: 20px; font-size: 18px; color: var(--accent); font-weight: bold; text-align: center; text-transform: uppercase; }
+        .row { display: flex; justify-content: space-between; padding: 18px 25px; border-bottom: 1px solid #1e293b; }
+        .mat-qty { color: #f87171; font-weight: 800; }
+        .copy-btn { width: 100%; margin-top: 20px; padding: 22px; background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); border: none; color: white; font-weight: 800; cursor: pointer; border-radius: 12px; text-transform: uppercase; }
+        .city-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-height: 500px; overflow-y: auto; }
+        .city-card { background: #1e293b; border: 1px solid #334155; padding: 20px; border-radius: 15px; }
+        .city-name { color: var(--accent); font-weight: 800; display: block; margin-bottom: 5px; }
+        .city-goods { color: #ffe600; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<img src="https://www.vcfunny.com/template/dean_online/deancss/logo.png" class="top-logo" alt="Site Logo">
+
+<div class="container">
+    <nav class="main-nav">
+        <button class="nav-btn active" onclick="switchPage('page-crafting', this)">🛠️ Material Calculator</button>
+        <button class="nav-btn" onclick="switchPage('page-bosses', this)">⏰ Boss Timers</button>
+        <button class="nav-btn" onclick="switchPage('page-goods', this)">⚓ Trading Locations</button>
+    </nav>
+
+    <div id="page-crafting" class="page-content active">
+        <div class="crafting-layout">
+            <div class="left-panel">
+                <h2>Select Material</h2>
+                <div class="category-tabs">
+                    <button class="tab-btn active" onclick="showCategory('metals', this)">Metals</button>
+                    <button class="tab-btn" onclick="showCategory('clothes', this)">Clothes</button>
+                </div>
+                <div id="metals" class="item-grid active">
+                    <div class="item-badge" onclick="selectItem('floral_steel', this)">Floral Steel Ingot</div>
+                    <div class="item-badge" onclick="selectItem('lunar_ingot', this)">Lunar Ingot</div>
+                    <div class="item-badge" onclick="selectItem('damascene', this)">Damascene Steel Ingot</div>
+                    <div class="item-badge" onclick="selectItem('japanese_iron', this)">Japanese Iron Ingot</div>
+                    <div class="item-badge" onclick="selectItem('steel_ingot', this)">Steel Ingot</div>
+                    <div class="item-badge" onclick="selectItem('charcoal', this)">Charcoal</div>
+                </div>
+                <div id="clothes" class="item-grid">
+                    <div class="item-badge" onclick="selectItem('watered_gauze', this)">Watered Gauze</div>
+                    <div class="item-badge" onclick="selectItem('huzhou_silk', this)">Huzhou Silk</div>
+                    <div class="item-badge" onclick="selectItem('fine_cotton', this)">Fine Cotton Cloth</div>
+                </div>
+                <div class="input-group">
+                    <label style="color:var(--accent); font-weight:800; text-transform:uppercase;">Amount to Craft</label>
+                    <input type="number" id="qty" value="1" min="1" oninput="calculate()">
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="result-area">
+                    <div class="res-header" id="resTitle">Requirements</div>
+                    <div id="output"><div style="padding:60px; text-align:center; color:var(--text-muted);">Select an item</div></div>
+                </div>
+                <button class="copy-btn" onclick="copyList()">Copy List</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-bosses" class="page-content">
+        <h2>Boss Spawn Timers</h2>
+        <div class="timer-header-controls">
+            <div class="pill">Server Reset: <span id="serverResetLabel">05:15</span> <span id="currentTzLabel">MEZ/CEST</span></div>
+            
+            <div class="tz-hint">Change your Time zone —></div>
+
+            <div class="tz-selector-wrap">
+                <button class="tz-btn" onclick="toggleTzMenu()">🌍 <span id="tzCurrent">Europe/Vienna</span> ▾</button>
+                <div class="tz-menu" id="tzMenu">
+                    <input type="text" class="tz-search" id="tzSearch" placeholder="Search city..." onkeyup="filterTzList()">
+                    <div class="tz-list" id="tzList"></div>
+                </div>
+            </div>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Boss Name</th>
+                    <th>Location</th>
+                    <th>Interval</th>
+                    <th>Next Spawn</th>
+                    <th>Countdown</th>
+                </tr>
+            </thead>
+            <tbody id="bossTbody"></tbody>
+        </table>
+    </div>
+
+    <div id="page-goods" class="page-content">
+        <h2>Market Locations</h2>
+        <input type="text" class="search-bar" id="citySearch" placeholder="🔍 Search City or Good..." onkeyup="filterCities()">
+        <div class="city-grid" id="cityList"></div>
+    </div>
+</div>
+
+<script>
+    /* --- DATA SECTION --- */
+    const recipes = {
+        "floral_steel": { name: "Floral Steel Ingot", mats: [{ n: "Tungsten", q: 12 }, { n: "Pine", q: 192 }, { n: "Fine Iron Ore", q: 96 }, { n: "Coal", q: 240 }, { n: "Gold Ingot (Money)", q: 1 }] },
+        "lunar_ingot": { name: "Lunar Ingot", mats: [{ n: "Pine", q: 384 }, { n: "Fine Iron Ore", q: 96 }, { n: "Coal", q: 240 }, { n: "Gold Ingots (Money)", q: 1 }] },
+        "damascene": { name: "Damascene Steel Ingot", mats: [{ n: "Tungsten", q: 2 }, { n: "Pine", q: 32 }, { n: "Fine Iron Ore", q: 16 }, { n: "Coal", q: 40 }] },
+        "japanese_iron": { name: "Japanese Iron Ingot", mats: [{ n: "Pine", q: 64 }, { n: "Fine Iron Ore", q: 16 }, { n: "Coal", q: 40 }] },
+        "steel_ingot": { name: "Steel Ingot", mats: [{ n: "Pine", q: 6 }, { n: "Fine Iron Ore", q: 4 }, { n: "Coal", q: 10 }] },
+        "charcoal": { name: "Charcoal", mats: [{ n: "Pine", q: 2 }] },
+        "fine_cotton": { name: "Fine Cotton Cloth", mats: [{ n: "Thick Soft Cotton", q: 170 }, { n: "Thin Soft Cotton", q: 170 }] },
+        "huzhou_silk": { name: "Huzhou Silk", mats: [{ n: "Thick Soft Cotton", q: 1020 }, { n: "Thin Soft Cotton", q: 1020 }, { n: "Teak (Hardwood Passport)", q: 1 }, { n: "Silver Coin", q: 5000000 }] },
+        "watered_gauze": { name: "Watered Gauze", mats: [{ n: "Thick Soft Cotton", q: 850 }, { n: "Thin Soft Cotton", q: 850 }, { n: "Oak (Hardwood Passport)", q: 1 }, { n: "Silver Coin", q: 5000000 }] }
+    };
+
+    const BOSSES = [
+        { name: "Anubis", location: "Alexandria - Pyramid", interval: 3 },
+        { name: "Lost King", location: "Madeira", interval: 3 },
+        { name: "Shogun", location: "Edo", interval: 4 },
+        { name: "Minotaur", location: "Crete - Labyrinth", interval: 4 },
+        { name: "Golden Buddha", location: "Semerang", interval: 4 },
+        { name: "Hell Hound", location: "Stockholm", interval: 4 },
+        { name: "General Charlie Will", location: "London - Tortuga", interval: 12 },
+        { name: "General Cruz", location: "Seville - Tortuga", interval: 12 },
+        { name: "PvP - Strange Pirate Chief", location: "Jamestown", interval: 1 },
+        { name: "PvP - Rock Man", location: "Jamestown", interval: 2 },
+        { name: "PvP - Lost Waterway Pirate", location: "New Amsterdam", interval: 1 },
+        { name: "PvP - General Ken", location: "New Amsterdam", interval: 2 },
+        { name: "PvP - General Justin", location: "Mogadishu", fixedCET: "12:00" },
+        { name: "PvP - Ice Dragon", location: "Basra", fixedCET: "18:00" },
+        { name: "PvP - King Kong", location: "Luanda (Congo Jungle)", fixedCET: "19:00" },
+        { name: "PvP - Hydra", location: "Zhigu - Hydra cave of flames", fixedCET: "21:00" },
+        { name: "PvP - Fenrir", location: "Oslo", fixedCET: "22:00" }
+    ];
+
+    const cityData = {
+        "Accra": ["Amber", "Date", "Lemon", "Pepper", "Scorpion Venom", "Snake Gallbladder"],
+        "Aden": ["Cinnamon", "Coffee", "Olive", "Spices", "Sword Ornament", "Tobacco"],
+        "Alexander": ["Antiques", "Dyes", "Ironware", "Marble", "Mutton", "Wheat"],
+        "Algiers": ["Cotton Fabric", "Grape", "Ivory Carvings", "Oil Painting", "Soybean", "Velvet"],
+        "Amsterdam": ["Cabinet", "Olive Oil", "Pilrose Antler", "Rose Oil", "Vegetable", "Wood Carvings"],
+        "Athens": ["Banana", "Glassware", "Linen", "Oil Painting", "Salt", "Seafood"],
+        "Barcelona": ["Antiques", "Apple", "Bronzeware", "Lobster", "Whale Oil", "Whiskey"],
+        "Basra": ["Datura", "Hide", "Isatis Root", "Leather", "Olive Oil", "Rice"],
+        "Beirut": ["Beer", "Date", "Granulated Sugar", "Jewelry", "Porcelain", "Tomato"],
+        "Bombay": ["Cotton Fabric", "Ivory", "Linen", "Marble", "Olive Oil", "Spices"],
+        "Bordeaux": ["Beef", "Brandy", "Champagne", "Saffron", "Tulip", "Watch", "Whiskey"],
+        "Cape Town": ["Beer", "Coffee", "Corn", "Gold", "Violin", "Wool"],
+        "Cruz": ["Beer", "Cocoa", "Isatis Root", "Pepper", "Salt"],
+        "Dakar": ["Canvas", "Fish", "Fruit Jam", "Hide", "Marijuana", "Snake Gallbladder"],
+        "Edo": ["Antiques", "Kimono", "Lichi", "Reishi", "Rice Wine", "Vegetable"],
+        "Genoa": ["Cotton Fabric", "Dyes", "Jewelry", "Leather", "Pear", "Tulip"],
+        "Hamburg": ["Antiques", "Bear Gallbladder", "Carpet", "Glassware", "Rum", "Salt"],
+        "Istanbul": ["Brandy", "Fish", "Honey", "Olive", "Violin", "Wool Fabric"],
+        "Las Palmas": ["Carpet", "Cinnamon", "Ivory Carvings", "Whale Oil", "Wheat"],
+        "Lisbon": ["Antler Decoration", "Brandy", "Glassware", "Watch", "Whale Oil", "Wool Fabric"],
+        "London": ["Beef", "Ironware", "Sculpture", "Sword Ornament", "Tableware", "Whiskey"],
+        "Luanda": ["Cinnamon", "Coffee", "Granulated Sugar", "Jadeite (Emerald)", "Scorpion Venom", "Vodka"],
+        "Madeira": ["Brandy", "Carpet", "Cinnamon", "Hide", "Seafood", "Tableware"],
+        "Magellan Supply Station": ["Ambergris", "Beer", "King Salmon", "Lobster", "Seafood", "Tobacco"],
+        "Malacca": ["Honey", "Lichi", "Pearl", "Rose Oil", "Tomato"],
+        "Mogadishu": ["Cabinet", "Date", "Lemon", "Lizard Tail", "Spices"],
+        "Mozambique": ["Corn", "Dyes", "Honey", "Jewelry", "Lizard Tail", "Pilrose Antler"],
+        "Muscat": ["Cabinet", "Chest", "Datura", "Diamond", "Leather", "Rice"],
+        "Nagasaki": ["Ambergris", "Canvas", "Crystal", "Kimono", "Linen", "Pear"],
+        "Oslo": ["Amber", "Carpet", "Hide", "Oil Painting", "Whale Oil", "Wool"],
+        "Quanzhou": ["Handicraft", "Longan", "Silk", "Silk Fabric", "Stone Carving", "Tea"],
+        "Reykjavik": ["Antler Decoration", "Fruit Jam", "Pendant Lamp", "Rum", "Violin", "Western Medicine Liqueur"],
+        "Salinas": ["Cocoa", "Corn", "Dyes", "Fruit Jam", "Goldware", "Porcelain"],
+        "San Diego": ["Aloe", "Coffee", "Emerald", "Handicraft", "Marijuana", "Rum"],
+        "San Francisco": ["Corn", "Gold", "Marble", "Tobacco", "Whiskey"],
+        "Semarang": ["Aloe", "Ambergris", "Marijuana", "Pollen", "Silverware", "Wheat"],
+        "Seoul": ["Amethyst", "Kimchi", "Kite", "Korean Dress", "Korean Ginseng", "Lacquered Work"],
+        "Seville": ["Bronzeware", "Ginseng", "Lobster", "Marble", "Mirror", "Vodka"],
+        "Seward": ["Dyes", "Hide", "Honey", "Picea", "Pollen", "Reindeer Antlers"],
+        "Sri Lanka": ["Beer", "Isatis Root", "Ivory", "Lichi", "Linen", "Spices", "Wheat"],
+        "Stockholm": ["Canvas", "Carvings", "Mirror", "Pilrose Antler", "Pure White Lotus", "Velvet"],
+        "Suez": ["Almond", "Ironware", "Marble", "Mutton", "Pilrose Antler", "Wool"],
+        "Tourane": ["Aloe", "Ambergris", "Chest", "Pork", "Silverware", "Tobacco"],
+        "Tripoli": ["Beef", "Carvings", "Linen", "Marble", "Wool", "Wool Fabric"],
+        "Venice": ["Cotton Fabric", "Olive Oil", "Orange", "Pork", "Watch", "Whiskey"],
+        "Zhigu": ["Chinese Medicine Liquer", "Kite", "Porcelain", "Silk Fabric", "Silver", "Yellow Wine"]
+    };
+
+    /* --- COMMON LOGIC --- */
+    function switchPage(pageId, btn) {
+        document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        btn.classList.add('active');
+        if(pageId === 'page-goods') initCities();
+        if(pageId === 'page-bosses') startBossTick();
+    }
+
+    /* --- CRAFTING LOGIC --- */
+    let currentItem = "";
+    function showCategory(catId, btn) {
+        document.querySelectorAll('.item-grid').forEach(g => g.classList.remove('active'));
+        document.getElementById(catId).classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+    function selectItem(key, element) {
+        currentItem = key;
+        document.querySelectorAll('.item-badge').forEach(badge => badge.classList.remove('selected'));
+        element.classList.add('selected');
+        calculate();
+    }
+    function calculate() {
+        if (!currentItem) return;
+        const count = document.getElementById('qty').value;
+        const data = recipes[currentItem];
+        document.getElementById('resTitle').innerText = `${count}x ${data.name}`;
+        let html = "";
+        data.mats.forEach(mat => {
+            html += `<div class="row"><span class="mat-name">${mat.n}</span><span class="mat-qty">${(mat.q * count).toLocaleString()}</span></div>`;
+        });
+        document.getElementById('output').innerHTML = html;
+    }
+    function copyList() {
+        if (!currentItem) return alert("Select an item first!");
+        const count = document.getElementById('qty').value;
+        const data = recipes[currentItem];
+        let text = `VCO Crafting: ${count}x ${data.name}\n---\n`;
+        data.mats.forEach(mat => { text += `${mat.n}: ${(mat.q * count).toLocaleString()}\n`; });
+        navigator.clipboard.writeText(text);
+        alert("Copied!");
+    }
+
+    /* --- BOSS TIMER LOGIC (UPDATED FOR MEZ/CEST) --- */
+    const SERVER_RESET_HHMM = "05:15";
+    let bossTickHandle = null;
+
+    /**
+     * Dynamically detects the UTC offset of a timezone.
+     * MEZ = +1, CEST = +2.
+     */
+    function getOffsetForTz(tzName) {
+        const date = new Date();
+        const localized = new Date(date.toLocaleString('en-US', { timeZone: tzName }));
+        const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
+        return Math.round((localized - utc) / (1000 * 60 * 60));
+    }
+
+    function buildBossRows() {
+        const tbody = document.getElementById("bossTbody");
+        tbody.innerHTML = "";
+        BOSSES.forEach((b, i) => {
+            const isPvP = b.name.startsWith("PvP -");
+            const label = isPvP ? b.name.replace("PvP - ", "") : b.name;
+            const pvpTag = isPvP ? `<span class="pvp-tag">PVP</span>` : "";
+            
+            // UI label logic
+            const currentTzName = localStorage.getItem("boss_timezone") || "Europe/Vienna";
+            const offset = getOffsetForTz(currentTzName);
+            const tzLabel = (offset === 1) ? "MEZ" : (offset === 2) ? "CEST" : `UTC+${offset}`;
+            
+            const interval = b.fixedCET ? `${b.fixedCET} ${tzLabel}` : `${b.interval}h`;
+            
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td class="boss-name-cell">${pvpTag}${label}</td>
+                <td>${b.location}</td>
+                <td>${interval}</td>
+                <td id="next-${i}" style="font-weight:bold">--:--</td>
+                <td id="cd-${i}">--:--:--</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function fixedOffsetTodayAt(offsetHours, hh, mm){
+        const nowUTC = new Date();
+        const localMs = nowUTC.getTime() + offsetHours*3600*1000;
+        const local = new Date(localMs);
+        const y = local.getUTCFullYear(), m = local.getUTCMonth(), d = local.getUTCDate();
+        const utcMs = Date.UTC(y, m, d, hh - offsetHours, mm, 0, 0);
+        return new Date(utcMs);
+    }
+
+    function getNextSpawn(b, currentOffset) {
+        if (b.fixedCET) {
+            const [hh, mm] = b.fixedCET.split(":").map(Number);
+            const todayAt = fixedOffsetTodayAt(currentOffset, hh, mm);
+            const now = new Date();
+            return (now <= todayAt) ? todayAt : new Date(todayAt.getTime() + 24*3600*1000);
+        } else {
+            const [h, m] = SERVER_RESET_HHMM.split(":").map(Number);
+            const resetToday = fixedOffsetTodayAt(currentOffset, h, m);
+            const now = new Date();
+            const lastReset = (now >= resetToday) ? resetToday : new Date(resetToday.getTime() - 24*3600*1000);
+            const step = b.interval * 3600 * 1000;
+            const elapsed = now - lastReset;
+            const k = Math.ceil(elapsed / step);
+            return new Date(lastReset.getTime() + k * step);
+        }
+    }
+
+    function startBossTick() {
+        if (bossTickHandle) clearInterval(bossTickHandle);
+        const tz = localStorage.getItem("boss_timezone") || "Europe/Vienna";
+        const offset = getOffsetForTz(tz);
+        
+        // Update the Reset Header Label
+        const tzHeaderLabel = (offset === 1) ? "MEZ" : (offset === 2) ? "CEST" : `UTC+${offset}`;
+        document.getElementById("currentTzLabel").textContent = tzHeaderLabel;
+
+        buildBossRows();
+        
+        function tick() {
+            const now = new Date();
+            BOSSES.forEach((b, i) => {
+                const next = getNextSpawn(b, offset);
+                const diff = next - now;
+                const nextEl = document.getElementById(`next-${i}`);
+                const cdEl = document.getElementById(`cd-${i}`);
+                
+                if (!nextEl || !cdEl) return;
+
+                nextEl.textContent = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz }).format(next);
+                
+                if (diff <= 0) {
+                    cdEl.textContent = "SPAWNING...";
+                    cdEl.className = "spawning";
+                } else {
+                    const s = Math.floor(diff/1000);
+                    const h = Math.floor(s/3600);
+                    const m = Math.floor((s%3600)/60);
+                    const ss = s%60;
+                    cdEl.textContent = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${ss.toString().padStart(2,'0')}`;
+                    cdEl.className = diff <= 900000 ? "soon" : "";
+                }
+            });
+        }
+        tick();
+        bossTickHandle = setInterval(tick, 1000);
+    }
+
+    /* --- TIMEZONE PICKER --- */
+    const ALL_TZS = (Intl.supportedValuesOf && Intl.supportedValuesOf("timeZone")) || ["UTC", "Europe/Vienna", "America/New_York", "Asia/Tokyo"];
+    
+    function toggleTzMenu() { document.getElementById("tzMenu").classList.toggle("open"); renderTzList(); }
+    function renderTzList(filter = "") {
+        const list = document.getElementById("tzList");
+        list.innerHTML = "";
+        ALL_TZS.filter(z => z.toLowerCase().includes(filter.toLowerCase())).forEach(tz => {
+            const div = document.createElement("div");
+            div.className = "tz-item";
+            div.textContent = tz;
+            div.onclick = () => {
+                localStorage.setItem("boss_timezone", tz);
+                document.getElementById("tzCurrent").textContent = tz;
+                document.getElementById("tzMenu").classList.remove("open");
+                startBossTick();
+            };
+            list.appendChild(div);
+        });
+    }
+    function filterTzList() { renderTzList(document.getElementById("tzSearch").value); }
+
+    /* --- TRADING LOGIC --- */
+    function initCities() {
+        const container = document.getElementById('cityList');
+        container.innerHTML = "";
+        Object.keys(cityData).sort().forEach(city => {
+            const card = document.createElement('div');
+            card.className = 'city-card';
+            card.innerHTML = `<span class="city-name">${city}</span><span class="city-goods">${cityData[city].join(", ")}</span>`;
+            container.appendChild(card);
+        });
+    }
+    function filterCities() {
+        const input = document.getElementById('citySearch').value.toLowerCase();
+        const cards = document.getElementsByClassName('city-card');
+        for (let card of cards) {
+            const name = card.querySelector('.city-name').innerText.toLowerCase();
+            const goods = card.querySelector('.city-goods').innerText.toLowerCase();
+            card.style.display = (name.includes(input) || goods.includes(input)) ? "" : "none";
+        }
+    }
+
+    // Init
+    document.getElementById("tzCurrent").textContent = localStorage.getItem("boss_timezone") || "Europe/Vienna";
+</script>
+</body>
+</html>
